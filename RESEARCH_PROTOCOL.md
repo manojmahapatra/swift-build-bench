@@ -50,6 +50,9 @@ Definitions are normative in `METRICS.md`.
 - Use the same physical Mac, active architecture, macOS version, Xcode/Swift toolchain, power source, and foreground/background application policy for all treatments in a run.
 - Disable automatic OS and application updates during the experiment window.
 - Connect AC power and record Low Power Mode state.
+- The publication configurations require an AC preflight using both `pmset`
+  and the battery's `ExternalConnected` state; a run will not start while the
+  host is actually on battery.
 - Close unrelated CPU-, disk-, and network-intensive applications.
 - Do not compare results collected before and after a toolchain or OS update as one experiment.
 - Generate both graphs from the same manifest. Do not hand-edit generated sources or either graph.

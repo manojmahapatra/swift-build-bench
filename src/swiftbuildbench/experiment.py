@@ -73,6 +73,18 @@ def _wait_for_nominal_thermal(
         time.sleep(max(0.1, poll_seconds))
 
 
+def _assert_ac_power() -> None:
+    battery_status = _run_text(["pmset", "-g", "batt"]) or ""
+    battery_details = _run_text(["ioreg", "-l", "-n", "AppleSmartBattery"]) or ""
+    pmset_ac = "Now drawing from 'AC Power'" in battery_status
+    external_connected = '"ExternalConnected" = Yes' in battery_details
+    if not (pmset_ac and external_connected):
+        raise RuntimeError(
+            "publication run requires AC power; connect the charger and retry "
+            f"(pmset_ac={pmset_ac}, external_connected={external_connected})"
+        )
+
+
 def _process_failure_message(
     label: str,
     command: list[str],
@@ -257,6 +269,8 @@ def load_experiment_config(path: Path) -> dict[str, object]:
         )
     if float(config.get("product_validation_timeout_seconds", 30.0)) <= 0:
         raise ValueError("product_validation_timeout_seconds must be positive")
+    if config.get("require_ac_power", False) not in {True, False}:
+        raise ValueError("require_ac_power must be boolean")
     WorkloadSpec(**config["workload"]).validate()
     return config
 
@@ -267,6 +281,8 @@ def _workload_dir(repository: Path, spec: WorkloadSpec) -> Path:
 
 def prepare(repository: Path, config_path: Path, *, force: bool = False) -> dict[str, object]:
     config = load_experiment_config(config_path)
+    if config.get("require_ac_power", False):
+        _assert_ac_power()
     spec = WorkloadSpec(**config["workload"])
     workload = _workload_dir(repository, spec)
     if not workload.exists() or force:
@@ -647,7 +663,13 @@ def _finish_trial_build(
                 symlink.unlink()
 
 
-def run_experiment(repository: Path, config_path: Path, output_parent: Path) -> Path:
+def run_experiment(
+    repository: Path,
+    config_path: Path,
+    output_parent: Path,
+    *,
+    resume_dir: Path | None = None,
+) -> Path:
     readiness = doctor()
     if not readiness["ready"]:
         raise RuntimeError(f"macOS benchmark prerequisites are missing: {readiness['missing']}")
@@ -659,33 +681,68 @@ def run_experiment(repository: Path, config_path: Path, output_parent: Path) -> 
     paths = tool_paths()
     git_metadata = _git_metadata(repository)
 
-    timestamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    experiment_dir = output_parent / f"{config['experiment_name']}-{timestamp}"
-    experiment_dir.mkdir(parents=True, exist_ok=False)
-    harness_manifest = _snapshot_harness(
-        repository, experiment_dir / "harness", git_metadata
-    )
-    schedule = _schedule(config)
-    (experiment_dir / "config.json").write_text(
-        json.dumps(config, indent=2, sort_keys=True) + "\n", encoding="utf-8"
-    )
-    machine = machine_metadata(workload)
-    machine["harness"]["git"] = harness_manifest["git"]
-    machine["harness"]["snapshot_manifest"] = "harness/manifest.json"
-    (experiment_dir / "machine.json").write_text(
-        json.dumps(machine, indent=2, sort_keys=True) + "\n", encoding="utf-8"
-    )
-    (experiment_dir / "workload_manifest.json").write_text(
-        json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8"
-    )
-    (experiment_dir / "schedule.json").write_text(
-        json.dumps(schedule, indent=2, sort_keys=True) + "\n", encoding="utf-8"
-    )
+    if resume_dir is None:
+        timestamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+        experiment_dir = output_parent / f"{config['experiment_name']}-{timestamp}"
+        experiment_dir.mkdir(parents=True, exist_ok=False)
+        harness_manifest = _snapshot_harness(
+            repository, experiment_dir / "harness", git_metadata
+        )
+        schedule = _schedule(config)
+        (experiment_dir / "config.json").write_text(
+            json.dumps(config, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+        )
+        machine = machine_metadata(workload)
+        machine["harness"]["git"] = harness_manifest["git"]
+        machine["harness"]["snapshot_manifest"] = "harness/manifest.json"
+        (experiment_dir / "machine.json").write_text(
+            json.dumps(machine, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+        )
+        (experiment_dir / "workload_manifest.json").write_text(
+            json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+        )
+        (experiment_dir / "schedule.json").write_text(
+            json.dumps(schedule, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+        )
+        completed_keys: set[tuple[object, object, object]] = set()
+    else:
+        experiment_dir = resume_dir.resolve()
+        if not experiment_dir.is_dir():
+            raise ValueError(f"resume directory does not exist: {experiment_dir}")
+        stored_config = json.loads(
+            (experiment_dir / "config.json").read_text(encoding="utf-8")
+        )
+        if stored_config != config:
+            raise ValueError("resume config does not match the stored experiment config")
+        schedule = json.loads(
+            (experiment_dir / "schedule.json").read_text(encoding="utf-8")
+        )
+        results_path = experiment_dir / "trials.jsonl"
+        completed_keys = set()
+        if results_path.exists():
+            for line in results_path.read_text(encoding="utf-8").splitlines():
+                if line.strip():
+                    trial = json.loads(line)
+                    completed_keys.add(
+                        (trial.get("trial"), trial.get("system"), trial.get("scenario"))
+                    )
 
     results_path = experiment_dir / "trials.jsonl"
     keep_build_directory = bool(config.get("keep_build_directories", False))
     for item in schedule:
+        key = (item["trial"], item["system"], item["scenario"])
+        if key in completed_keys:
+            continue
         trial_dir = experiment_dir / "trials" / str(item["id"])
+        if trial_dir.exists():
+            interrupted = trial_dir.with_name(trial_dir.name + ".interrupted")
+            counter = 2
+            while interrupted.exists():
+                interrupted = trial_dir.with_name(
+                    trial_dir.name + f".interrupted-{counter}"
+                )
+                counter += 1
+            shutil.move(str(trial_dir), str(interrupted))
         trial_dir.mkdir(parents=True)
         if item["system"] == "bazel" and not keep_build_directory:
             build_root = Path(tempfile.mkdtemp(prefix=f"sbb-{item['id']}-"))

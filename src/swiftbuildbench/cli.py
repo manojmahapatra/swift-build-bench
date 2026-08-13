@@ -37,6 +37,7 @@ def _parser() -> argparse.ArgumentParser:
     run_parser = subparsers.add_parser("run", help="run randomized macOS trials")
     run_parser.add_argument("--config", type=Path, required=True)
     run_parser.add_argument("--output", type=Path, default=Path("results"))
+    run_parser.add_argument("--resume", type=Path, help="resume an incomplete result directory")
     run_parser.set_defaults(handler=_run)
 
     analyze_parser = subparsers.add_parser("analyze", help="summarize an experiment directory")
@@ -66,7 +67,12 @@ def _prepare(args: argparse.Namespace) -> int:
 
 
 def _run(args: argparse.Namespace) -> int:
-    result = run_experiment(_repository_root(), args.config.resolve(), args.output.resolve())
+    result = run_experiment(
+        _repository_root(),
+        args.config.resolve(),
+        args.output.resolve(),
+        resume_dir=args.resume.resolve() if args.resume else None,
+    )
     csv_path, report_path = analyze_experiment(result)
     status = experiment_status(result)
     print(

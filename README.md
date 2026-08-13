@@ -92,6 +92,11 @@ sbb prepare --config configs/publication-calibration.json
 sbb run --config configs/publication-calibration.json --output results
 ```
 
+The publication configurations refuse to start unless macOS reports both AC
+power and an externally connected battery. The earlier calibration directory
+is retained for harness/runtime diagnostics, but its Battery Power metadata
+means its timings are not final publication evidence.
+
 After reviewing that calibration and freezing any protocol amendment, run:
 
 ```bash
