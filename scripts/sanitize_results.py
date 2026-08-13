@@ -10,6 +10,8 @@ from pathlib import Path
 import re
 import shutil
 
+from swiftbuildbench.analyze import experiment_status
+
 
 LOCAL_PATH = re.compile(
     r"/(?:Users|private|var/folders|Applications|Library/Developer)/[^\"\n]*"
@@ -53,6 +55,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("inputs", nargs="+", type=Path)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--allow-invalid", action="store_true", help="copy diagnostic runs that are not publication-valid")
     args = parser.parse_args()
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=True)
@@ -61,6 +64,10 @@ def main() -> int:
         source = source_arg.resolve()
         if not source.is_dir():
             raise SystemExit(f"result directory does not exist: {source}")
+        if not args.allow_invalid and (source / "config.json").is_file() and (source / "trials.jsonl").is_file():
+            status = experiment_status(source)
+            if not status["valid"]:
+                raise SystemExit(f"refusing to publish invalid experiment: {source}")
         target = output / source.name
         for path in source.rglob("*"):
             relative = path.relative_to(source)
