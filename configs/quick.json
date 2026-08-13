@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "experiment_name": "quick-smoke",
+  "workload": {
+    "module_count": 20,
+    "sources_per_module": 2,
+    "declarations_per_source": 3,
+    "graph_shape": "layered",
+    "max_dependencies": 3,
+    "seed": 2026081000,
+    "project_name": "SwiftBuildBench"
+  },
+  "systems": ["bazel", "xcode"],
+  "scenarios": ["clean", "noop", "leaf_implementation", "shared_implementation", "shared_public_api"],
+  "trials": 2,
+  "randomization_seed": 2026081001,
+  "cooldown_seconds": 5,
+  "thermal_sample_interval_seconds": 1.0,
+  "bazel_build_flags": [],
+  "xcodebuild_flags": [],
+  "keep_build_directories": false
+}

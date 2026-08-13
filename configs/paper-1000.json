@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "experiment_name": "paper-1000-layered",
+  "workload": {
+    "module_count": 1000,
+    "sources_per_module": 3,
+    "declarations_per_source": 8,
+    "graph_shape": "layered",
+    "max_dependencies": 4,
+    "seed": 2026081000,
+    "project_name": "SwiftBuildBench"
+  },
+  "systems": ["bazel", "xcode"],
+  "scenarios": ["clean", "noop", "leaf_implementation", "shared_implementation", "shared_public_api"],
+  "trials": 10,
+  "randomization_seed": 2026081001,
+  "cooldown_seconds": 60,
+  "thermal_sample_interval_seconds": 1.0,
+  "bazel_build_flags": [],
+  "xcodebuild_flags": [],
+  "keep_build_directories": false
+}

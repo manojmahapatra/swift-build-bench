@@ -1,0 +1,130 @@
+# Research protocol
+
+This document is the preregistration-style protocol for evaluating Bazel and XCBuild on generated, highly modular Swift projects. Amend it before data collection, commit the amendment, and archive the exact commit used for every reported experiment.
+
+## Research questions
+
+1. How do clean, no-op, implementation-change, and public-API-change build times vary between Bazel and XCBuild as Swift module count increases?
+2. How much work does each build system avoid after each change type?
+3. How do CPU consumption, peak aggregate memory, and build-products size vary by build system and scenario?
+4. How sensitive are results to dependency-graph topology, source count per module, and machine thermal pressure?
+
+## Initial hypotheses
+
+- Clean-build performance will depend substantially on scheduler overhead and target count, not only source lines.
+- Bazel will avoid a larger fraction of work for leaf implementation changes when the target graph is stable.
+- Public-interface changes in high reverse-dependency modules will reduce reuse for both systems.
+- Graph topology will interact with target count; a single 1,000-module topology is insufficient for general claims.
+
+These hypotheses are directional starting points, not conclusions.
+
+## Experimental unit
+
+One experimental unit is one measured invocation of one build system, scenario, workload fingerprint, toolchain, and isolated build root. Incremental units have exactly one unmeasured priming build in the same build root.
+
+## Independent variables
+
+- Build system: Bazel or XCBuild
+- Scenario: clean, no-op, leaf implementation, shared implementation, shared public API
+- Module count: pilot at 20; intended series at 50, 100, 250, 500, and 1,000
+- Graph topology: chain, balanced, high fan-out, layered, random DAG
+- Sources and declarations per module
+- Optional local or remote cache configuration, analyzed as a separate experiment
+
+Do not mix remote-cache and local-only results in one treatment.
+
+## Dependent variables
+
+- Wall-clock seconds
+- CPU seconds from the available system and build-tool measurements
+- Peak aggregate process-tree RSS
+- Work units executed and within-system work reuse
+- Swift compile/module tasks, archive tasks, and link tasks
+- Build-products bytes and final executable bytes
+- Thermal-state distribution and maximum observed thermal pressure
+
+Definitions are normative in `METRICS.md`.
+
+## Controls
+
+- Use the same physical Mac, active architecture, macOS version, Xcode/Swift toolchain, power source, and foreground/background application policy for all treatments in a run.
+- Disable automatic OS and application updates during the experiment window.
+- Connect AC power and record Low Power Mode state.
+- Close unrelated CPU-, disk-, and network-intensive applications.
+- Do not compare results collected before and after a toolchain or OS update as one experiment.
+- Generate both graphs from the same manifest. Do not hand-edit generated sources or either graph.
+- Use a new isolated build root for every experimental unit.
+- Randomize the full treatment schedule using the committed seed.
+- Apply the configured cooldown before every measured invocation.
+- Preserve failures; do not silently rerun and replace them.
+- Treat a missing trial, failed prime/build/product execution, or differing paired executable output as an invalid experiment rather than analyzing it as a complete comparison.
+
+## Trial count and summary statistics
+
+The publication config uses ten repetitions per build-system/scenario pair. A power analysis or pilot variance may justify a different count; record that decision before collecting final data.
+
+Report raw points, median, interquartile range, p90, p95, arithmetic mean, sample variance, standard deviation, and coefficient of variation. For between-system effects, report paired or blocked comparisons when the randomized schedule and machine conditions support them; include confidence intervals and an effect size. Do not rely only on a ratio of medians.
+
+## Thermal policy
+
+The probe samples `ProcessInfo.thermalState` during every measured build. This is an ordinal OS pressure signal (`nominal`, `fair`, `serious`, `critical`), not ambient or CPU die temperature.
+
+The initial harness records thermal state but does not automatically reject a trial. Before final data collection, choose and preregister one policy:
+
+1. Include all trials and model thermal state as a covariate.
+2. Exclude trials that begin above nominal or ever reach serious/critical.
+3. Pause until nominal before starting and still report all transitions.
+
+Never choose the policy after seeing which option favors a build system.
+
+## Randomization and priming
+
+The schedule contains every build-system/scenario/repetition tuple and shuffles it once with the configured seed. A clean scenario is measured in a fresh root. Every incremental scenario performs an unmeasured clean-to-warm priming build in its fresh root, waits for the configured cooldown, applies its change when applicable, and then measures.
+
+This design makes incremental state reproducible, but priming cost is intentionally not included in incremental latency. Report priming failures separately.
+
+`leaf` is the first module with no reverse dependencies, so its change is
+localized to a consumer-side graph leaf. `shared` is the module with the largest
+transitive reverse-dependency closure, with direct reverse dependencies and
+stable module order as tie-breakers. The public-API scenario changes the
+signature/default argument of a consumed `@inlinable` public function and
+recursively uses dependency APIs, so the treatment affects downstream
+compilation and runtime output rather than adding an unused declaration.
+
+## Equivalence checks required before final collection
+
+- Both systems compile the same generated Swift files and module edges from the manifest.
+- Both use the same selected Xcode/Swift toolchain and active architecture.
+- The final executables run successfully and print the same value.
+- Optimization, compilation mode, index-store, debug-information, and linking settings are inspected from representative verbose commands.
+- No unexpected system libraries, plugins, scripts, or code-signing tasks dominate one graph.
+- The clean build includes every generated module.
+
+If exact compiler flags cannot be made identical, document the differences and explain whether they represent each build system's conventional configuration or a confounder.
+
+The harness performs build-graph preflight, product execution, and paired-output
+checks automatically. Before publication, still inspect representative recorded
+commands (or verbose/aquery output) to confirm effective toolchain and compiler
+flags rather than relying only on requested configuration.
+
+## Exclusions and missing observations
+
+A trial may be excluded only for a preregistered cause such as build failure, machine sleep, user interruption, insufficient disk, tool crash, or selected thermal policy. Preserve its directory and status in `trials.jsonl`. The report must state scheduled, recorded, successful, failed, and missing counts before presenting successful-trial summaries. Never delete an outlier solely because its duration is inconvenient.
+
+## Threats to validity
+
+- A synthetic codebase may not reproduce real Swift type-checking, macro, resource, test, Objective-C, or package-resolution costs.
+- One Mac and toolchain do not establish general performance across hardware or versions.
+- Xcode log task records and Bazel actions have different granularity.
+- Static Swift libraries and a command-line executable do not model a complete iOS application build.
+- Instrumentation adds overhead. It is applied consistently within each system, but not all metrics use identical native sources.
+- Public-API invalidation behavior depends on Swift's dependency analysis and may change by toolchain.
+
+## Publication sequence
+
+1. Commit and tag the harness used for the pilot.
+2. Run quick pilots; repair correctness and instrumentation issues without treating pilot data as final.
+3. Freeze and preregister the final protocol, configurations, versions, and exclusion policy.
+4. Run the module-count and topology series, not only the 1,000-module point.
+5. Publish raw data, analysis code, artifact checksums, and a DOI-backed release.
+6. Draft the paper from the frozen data and disclose all deviations from this protocol.

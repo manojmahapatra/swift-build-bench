@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use this benchmark, please cite the archived release and accompanying paper."
+title: "Swift Build Bench"
+type: software
+authors:
+  - family-names: Mahapatra
+    given-names: Manoj
+repository-code: "https://github.com/manojmahapatra/swift-build-bench"
+license: Apache-2.0
+version: 0.1.4
+date-released: 2026-08-10

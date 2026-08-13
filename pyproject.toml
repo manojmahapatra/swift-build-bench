@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "swift-build-bench"
+version = "0.1.4"
+description = "A reproducible Bazel and XCBuild benchmark for highly modular Swift projects"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "Apache-2.0"}
+authors = [{name = "Manoj Mahapatra"}]
+dependencies = []
+
+[project.scripts]
+sbb = "swiftbuildbench.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
