@@ -84,7 +84,15 @@ This command works on any platform with Python. Building and measuring the gener
 
 ## Run the publication-sized experiment
 
-Start with the quick config. After validating it on the intended machine, run:
+Run the calibration config first on AC power. It uses 50 modules and three
+repetitions per cell to estimate runtime and variance before the larger series:
+
+```bash
+sbb prepare --config configs/publication-calibration.json
+sbb run --config configs/publication-calibration.json --output results
+```
+
+After reviewing that calibration and freezing any protocol amendment, run:
 
 ```bash
 sbb prepare --config configs/paper-1000.json

@@ -133,6 +133,7 @@ A trial may be excluded only for a preregistered cause such as build failure, ma
 1. Commit and tag the harness used for the pilot.
 2. Run quick pilots; repair correctness and instrumentation issues without treating pilot data as final.
 3. Freeze and preregister the final protocol, configurations, versions, and exclusion policy.
-4. Run the module-count and topology series, not only the 1,000-module point.
+4. Run the 50-module calibration, review runtime/variance, then run the
+   module-count and topology series, not only the 1,000-module point.
 5. Publish raw data, analysis code, artifact checksums, and a DOI-backed release.
 6. Draft the paper from the frozen data and disclose all deviations from this protocol.
