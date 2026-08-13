@@ -1,0 +1,28 @@
+\subsection{Controls and randomization}
+Measurements are run in isolated workload roots with a fixed toolchain and
+recorded host metadata. The final protocol must preregister the module/topology
+matrix, repetition count, warm-up policy, cache policy, thermal policy, power
+state, and randomization rule. Run order should be randomized or blocked so
+that one build system does not always occupy the same thermal position.
+
+\subsection{Measurements}
+For each cell, \sbb records wall-clock duration and command status. It also
+captures CPU and peak resident memory samples, build-system timing or event
+summaries when available, generated-product sizes, and the number of expected
+and observed validation checks. Toolchain versions, operating-system version,
+hardware identifiers, battery/AC state, thermal state, and manifest hashes are
+stored with the observation. These fields make environmental exclusions
+visible instead of silently treating them as comparable runs.
+
+\subsection{Analysis}
+The primary report will show raw observations, medians, quartiles, p90/p95,
+means, variance, standard deviation, and coefficient of variation. Paired
+comparisons use the same workload cell across build systems; uncertainty
+intervals and effect sizes are reported with the aggregation rule made
+explicit. Failed or invalid cells are counted and explained separately from
+successful timings. Claims are limited to the measured module counts,
+topologies, host, toolchain, and scenarios.
+
+This reporting discipline follows benchmark guidance that emphasizes a fully
+specified synthetic workload, confidence in measurement accuracy, and low
+barriers to independent reruns \cite{hasselbring2021benchmark}.

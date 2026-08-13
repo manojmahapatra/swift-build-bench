@@ -1,0 +1,32 @@
+Large Swift applications are often decomposed into many modules to improve
+ownership, encapsulation, parallel development, and incremental builds. That
+decomposition also creates a dependency graph whose shape can affect planning,
+compilation, linking, and invalidation. A comparison of build systems is only
+informative when those systems build the same source graph under the same
+change scenarios.
+
+This paper introduces \sbb, a generator and measurement harness for controlled
+comparisons between \bazel and native Xcode projects built by \xcbuild. One
+workload manifest specifies the module graph and source mutations; adapters
+generate the corresponding build descriptions. The harness records the
+manifest fingerprint, toolchain and machine state, wall-clock observations,
+resource samples, build-system work summaries, and validation evidence.
+
+We study four questions:
+\begin{enumerate}[leftmargin=*]
+\item \textbf{RQ1:} How do clean-build and incremental-build times change as
+module count and graph topology vary?
+\item \textbf{RQ2:} How much work do the systems avoid for no-op, private
+implementation, shared implementation, and public-interface changes?
+\item \textbf{RQ3:} How do CPU time, peak resident memory, and produced artifact
+sizes differ between the systems?
+\item \textbf{RQ4:} How sensitive are the measurements to toolchain version,
+machine state, thermal state, and repeated-run order?
+\end{enumerate}
+
+The contributions are an open workload generator, an explicit measurement
+protocol, raw observations paired with exact workload manifests, and a scoped
+comparison whose claims are tied to the released evidence. The workload is
+intentionally synthetic and command-line oriented: it isolates build-graph and
+incrementality behavior rather than making claims about simulator builds,
+resource processing, signing, tests, Objective-C interoperability, or macros.

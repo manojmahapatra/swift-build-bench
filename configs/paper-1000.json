@@ -16,6 +16,9 @@
   "randomization_seed": 2026081001,
   "cooldown_seconds": 60,
   "thermal_sample_interval_seconds": 1.0,
+  "thermal_policy": "pause_until_nominal",
+  "thermal_poll_seconds": 5.0,
+  "thermal_wait_timeout_seconds": 900.0,
   "bazel_build_flags": [],
   "xcodebuild_flags": [],
   "keep_build_directories": false

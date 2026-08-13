@@ -1,0 +1,67 @@
+\documentclass[conference,compsoc]{IEEEtran}
+\pagestyle{plain}
+
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{enumitem}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{xspace}
+\usepackage[hidelinks]{hyperref}
+
+\newcommand{\sbb}{\textsc{Swift Build Bench}\xspace}
+\newcommand{\bazel}{Bazel\xspace}
+\newcommand{\xcbuild}{XCBuild\xspace}
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+
+\title{Build-System Performance in Highly Modular Swift Projects:\\
+A Reproducible Comparison of Bazel and XCBuild}
+
+\author{\IEEEauthorblockN{Manoj Mahapatra}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Highly modular Swift projects create many compilation and dependency-graph
+boundaries, but controlled evidence comparing alternative build systems on the
+same Swift graph remains limited. We present \sbb, an open research harness
+that deterministically generates equivalent Bazel and native Xcode project
+descriptions from one workload specification. The protocol measures clean,
+no-op, implementation-change, and public-interface-change builds while
+preserving raw timings, CPU and memory observations, build-system work counts,
+thermal state, toolchain metadata, and executable-validation evidence. We
+define a preregistered module-count and graph-topology study and specify a
+release of raw observations and exact workload manifests with the final paper.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Swift, build systems, Bazel, XCBuild, incremental compilation, reproducible
+research, software engineering
+\end{IEEEkeywords}
+
+\section{Introduction}
+\input{sections/01_introduction}
+\section{Background}
+\input{sections/02_background}
+\section{Benchmark Design}
+\input{sections/03_benchmark_design}
+\section{Experimental Method}
+\input{sections/04_method}
+\section{Results}
+\input{sections/05_results}
+\section{Discussion and Threats to Validity}
+\input{sections/06_discussion}
+\section{Related Work}
+\input{sections/07_related_work}
+\section{Artifact and Reproducibility}
+\input{sections/08_artifact}
+\section{Conclusion}
+\input{sections/09_conclusion}
+
+{\small
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+}
+\end{document}

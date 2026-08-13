@@ -118,7 +118,13 @@ Every change is applied immediately before the measured build and restored after
 - Raw observations are never replaced by rounded summary values.
 - The analysis reports median, p25, p50, p75, p90, p95, sample variance, standard deviation, and coefficient of variation.
 
-Read [RESEARCH_PROTOCOL.md](RESEARCH_PROTOCOL.md) before collecting data intended for publication. Metric semantics and known caveats are in [METRICS.md](METRICS.md), and the manuscript scaffold is in [PAPER_OUTLINE.md](PAPER_OUTLINE.md).
+Read [RESEARCH_PROTOCOL.md](RESEARCH_PROTOCOL.md) before collecting data intended for publication. Metric semantics and known caveats are in [METRICS.md](METRICS.md), the study plan is in [PAPER_OUTLINE.md](PAPER_OUTLINE.md), and the draft LaTeX manuscript is in [paper/README.md](paper/README.md).
+
+The repository keeps `RESEARCH_PROTOCOL.md` as the preregistration-style
+experimental record, `PAPER_OUTLINE.md` as the study and venue planning record,
+and `NOTICE` as the project attribution notice. These are separate from the
+arXiv submission source under `paper/` and from the Apache-2.0 terms in
+`LICENSE`.
 
 ## Status
 

@@ -1,0 +1,14 @@
+Build-system research has studied dependency-graph scheduling and incremental
+computation. Spall et al. describe how inaccurate dependencies cause both
+incorrect outputs and excessive rebuilds, while their forward-build formulation
+makes correctness an explicit concern \cite{spall2020build,spall2022forward}.
+Those concerns motivate measuring both elapsed time and the amount of work
+reused after a controlled source mutation.
+
+Benchmarking guidance for empirical software engineering emphasizes a fully
+specified synthetic workload, measurement confidence, and low barriers to
+independent reruns \cite{hasselbring2021benchmark}. Work on reproducible build
+environments similarly treats exact versions and recorded environment state as
+part of the scientific artifact \cite{malka2024reproducibility}. This paper
+applies those principles to a controlled Swift graph and compares two build
+system representations while retaining source-level change semantics.

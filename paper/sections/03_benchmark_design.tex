@@ -1,0 +1,32 @@
+Each workload is defined by a versioned manifest containing the module count,
+graph topology, source-generation parameters, scenario, build system, and
+repetition identifier. The generator writes the manifest fingerprint into the
+workload root and result records, allowing a result to be rejected if the
+generated inputs do not match the intended condition.
+
+The final study matrix will be frozen before measurement. It should span the
+module-count and topology series described in \texttt{RESEARCH\_PROTOCOL.md}, with the
+same scenario/repetition cells for both build systems. The scenarios are:
+
+\begin{table}[t]
+\caption{Change scenarios and intended invalidation boundary.}
+\label{tab:scenarios}
+\centering
+\begin{tabularx}{\columnwidth}{@{}lX@{}}
+\toprule
+Scenario & Mutation and expected boundary \\
+\midrule
+Clean & Fresh build root and no prior products. \\
+No-op & Restore the exact source tree and rebuild after priming. \\
+Leaf implementation & Edit a private marker in a leaf; no reverse dependents. \\
+Shared implementation & Edit a private marker in a highly reused module. \\
+Public interface & Change an exported or \texttt{@inlinable} declaration consumed by dependents. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Incremental scenarios are primed using a recorded baseline, then the exact
+scenario mutation is applied. The baseline and mutated trees are restored from
+known contents between observations; the protocol does not silently carry
+changes from one cell into the next. The result schema keeps failed commands,
+validation failures, and mismatches rather than dropping them from summaries.

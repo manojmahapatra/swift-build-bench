@@ -43,6 +43,36 @@ def _run_text(command: list[str], *, cwd: Path | None = None) -> str | None:
     return combined or None
 
 
+def _thermal_state_once(thermal_probe: str) -> str:
+    output = _run_text([thermal_probe, "--once"])
+    if not output:
+        return "unknown"
+    try:
+        state = str(json.loads(output.splitlines()[0]).get("state", "unknown"))
+    except (json.JSONDecodeError, IndexError):
+        return "unknown"
+    return state
+
+
+def _wait_for_nominal_thermal(
+    thermal_probe: str,
+    *,
+    poll_seconds: float,
+    timeout_seconds: float,
+) -> str:
+    deadline = time.monotonic() + timeout_seconds
+    while True:
+        state = _thermal_state_once(thermal_probe)
+        if state == "nominal":
+            return state
+        if time.monotonic() >= deadline:
+            raise RuntimeError(
+                "thermal state did not return to nominal within "
+                f"{timeout_seconds:.0f} seconds (last state: {state})"
+            )
+        time.sleep(max(0.1, poll_seconds))
+
+
 def _process_failure_message(
     label: str,
     command: list[str],
@@ -220,6 +250,11 @@ def load_experiment_config(path: Path) -> dict[str, object]:
         raise ValueError(f"scenarios must contain values from {SCENARIOS}")
     if int(config.get("trials", 0)) < 1:
         raise ValueError("trials must be at least 1")
+    thermal_policy = config.get("thermal_policy", "record_only")
+    if thermal_policy not in {"record_only", "pause_until_nominal"}:
+        raise ValueError(
+            "thermal_policy must be 'record_only' or 'pause_until_nominal'"
+        )
     WorkloadSpec(**config["workload"]).validate()
     return config
 
@@ -683,6 +718,15 @@ def run_experiment(repository: Path, config_path: Path, output_parent: Path) -> 
         if parser_input.exists():
             parser_input.unlink()
         time.sleep(float(config.get("cooldown_seconds", 0)))
+        thermal_preflight_state = None
+        if config.get("thermal_policy", "record_only") == "pause_until_nominal":
+            thermal_preflight_state = _wait_for_nominal_thermal(
+                str(prepared["thermal_probe"]),
+                poll_seconds=float(config.get("thermal_poll_seconds", 5.0)),
+                timeout_seconds=float(
+                    config.get("thermal_wait_timeout_seconds", 900.0)
+                ),
+            )
 
         thermal_path = trial_dir / "thermal.jsonl"
         with thermal_path.open("wb") as thermal_stream:
@@ -747,6 +791,7 @@ def run_experiment(repository: Path, config_path: Path, output_parent: Path) -> 
             "prime_returncode": prime_returncode,
             "command": command,
             "product_validation": product_validation,
+            "thermal_preflight_state": thermal_preflight_state,
             "metrics": {
                 "wall_time_seconds": measured.wall_time_seconds,
                 "time_cpu_seconds": cpu_total,

@@ -69,7 +69,13 @@ Report raw points, median, interquartile range, p90, p95, arithmetic mean, sampl
 
 The probe samples `ProcessInfo.thermalState` during every measured build. This is an ordinal OS pressure signal (`nominal`, `fair`, `serious`, `critical`), not ambient or CPU die temperature.
 
-The initial harness records thermal state but does not automatically reject a trial. Before final data collection, choose and preregister one policy:
+The final publication configuration uses policy 3: pause until nominal before
+each measured invocation and still report every observed transition. The
+harness records thermal state continuously during the invocation and performs a
+one-shot preflight check after the configured cooldown. A preflight timeout is
+an explicit failed observation, not a silently skipped trial.
+
+The alternatives considered before freezing the configuration were:
 
 1. Include all trials and model thermal state as a covariate.
 2. Exclude trials that begin above nominal or ever reach serious/critical.

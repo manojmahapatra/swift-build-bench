@@ -1,0 +1,12 @@
+The study's conclusions will be bounded by the generated workload and the
+selected host. The synthetic sources do not model every cost in a production
+application, and a single toolchain or machine cannot establish universal
+rankings. Build-system instrumentation can also expose different notions of
+work, so raw task counts are interpreted alongside elapsed time and product
+validation.
+
+Caching, filesystem state, background processes, thermal throttling, and power
+mode can materially affect a local benchmark. The protocol therefore records
+these conditions and reports exclusions. Reproducing the experiment on another
+host is expected to reproduce the workload and analysis procedure, not
+necessarily every absolute duration.

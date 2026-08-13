@@ -1,0 +1,6 @@
+{
+  "description": "Swift Build Bench manuscript source",
+  "toplevel": "main.tex",
+  "compiler": "pdflatex",
+  "texlive": "2025"
+}

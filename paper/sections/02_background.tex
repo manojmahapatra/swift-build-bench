@@ -1,0 +1,24 @@
+\subsection{Swift module graphs}
+Swift compilation is organized around source files, modules, generated
+interfaces, and downstream consumers. A private implementation edit can be
+localized, while a change to an exported declaration can invalidate consumers
+that depend on the interface. The observed amount of recompilation therefore
+depends on both language semantics and the graph exposed to the build system.
+
+\subsection{Build-system representations}
+\bazel represents the workload as declared targets and actions in a configured
+build graph \cite{bazel_build_reference,spall2020build}. The native Xcode path
+represents the same logical modules as an Xcode project and lets \xcbuild plan
+and execute its own task graph \cite{xcode_build_settings_reference}. These are
+not identical implementations or scheduling policies, so the experiment
+holds source contents, graph topology, selected toolchain, and requested
+products constant while treating build-system representation as the factor of
+interest.
+
+\subsection{Scope of the comparison}
+The harness uses the repository's generator and validation commands rather than
+assuming that a successful process exit proves equivalent work. Each run
+records generated-file hashes, command outcomes, timing summaries, and product
+validation. Public-interface mutations are deliberately modeled as observable
+API changes; they are not treated as interchangeable with private marker
+edits.

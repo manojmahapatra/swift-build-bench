@@ -7,6 +7,7 @@ if let index = arguments.firstIndex(of: "--interval"), index + 1 < arguments.cou
 } else {
     interval = 1.0
 }
+let once = arguments.contains("--once")
 
 func name(of state: ProcessInfo.ThermalState) -> String {
     switch state {
@@ -18,11 +19,18 @@ func name(of state: ProcessInfo.ThermalState) -> String {
     }
 }
 
-while true {
+func emit() {
     let timestamp = Date().timeIntervalSince1970
     let state = name(of: ProcessInfo.processInfo.thermalState)
     let line = "{\"unix_time\":\(String(format: "%.6f", timestamp)),\"state\":\"\(state)\"}\n"
     FileHandle.standardOutput.write(line.data(using: .utf8)!)
-    Thread.sleep(forTimeInterval: max(interval, 0.1))
 }
 
+if once {
+    emit()
+} else {
+    while true {
+        emit()
+        Thread.sleep(forTimeInterval: max(interval, 0.1))
+    }
+}
