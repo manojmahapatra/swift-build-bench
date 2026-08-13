@@ -26,8 +26,8 @@ Select the venue before final experiments because page limits, artifact requirem
 
 1. An open generator that creates semantically equivalent Bazel and native Xcode build graphs from one specification.
 2. A measurement protocol for clean, no-op, implementation, and public-interface changes with thermal and machine-state evidence.
-3. Empirical results across module count and dependency topology—not a single synthetic point.
-4. Practical guidance about when graph structure and invalidation behavior dominate Swift iteration latency.
+3. Empirical results across three module counts in one declared layered graph family—not a single synthetic point.
+4. Practical guidance about when module count and invalidation behavior dominate Swift iteration latency.
 
 These are proposed contributions. The final paper must weaken or remove any claim the evidence does not support.
 
@@ -99,13 +99,17 @@ These are proposed contributions. The final paper must weaken or remove any clai
 
 ## Figures and tables to produce
 
-- Wall-time scaling curves by module count, faceted by topology and scenario
+- Wall-time scaling curves by module count and scenario for the layered graph family
 - Work-reuse distributions within each build system
 - CPU versus wall-time scatter plot
 - Peak RSS distributions
 - Dependency graph descriptors and workload-size table
 - Toolchain and machine configuration table
-- Effect-size table with confidence intervals
+- Paired effect-size table with confidence intervals
+
+The amended matrix is intentionally narrower than the original plan. The paper
+must state that topology sensitivity is future work and must not infer results
+for the unsupported graph families.
 
 Avoid a bar chart of only median 1,000-module results; it hides variance and invites overgeneralization.
 
@@ -120,4 +124,3 @@ Avoid a bar chart of only median 1,000-module results; it hides variance and inv
 - Reproduction instructions tested on a clean Mac account
 - Employer IP/publication approval
 - Venue artifact-evaluation badge requirements
-

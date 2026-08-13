@@ -5,6 +5,11 @@ rankings. Build-system instrumentation can also expose different notions of
 work, so raw task counts are interpreted alongside elapsed time and product
 validation.
 
+The amended design deliberately fixes the graph topology to a layered family.
+Consequently, the results support module-count and invalidation claims for that
+family, but not claims about chains, balanced graphs, high fan-out graphs, or
+random DAGs.
+
 Caching, filesystem state, background processes, thermal throttling, and power
 mode can materially affect a local benchmark. The protocol therefore records
 these conditions and reports exclusions. Reproducing the experiment on another

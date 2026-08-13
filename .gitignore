@@ -9,3 +9,5 @@ workloads/generated/
 results/
 build/
 paper/build/
+dist/
+data/

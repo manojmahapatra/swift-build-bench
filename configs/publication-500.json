@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "experiment_name": "publication-v1-500-layered",
+  "workload": {
+    "module_count": 500,
+    "sources_per_module": 3,
+    "declarations_per_source": 8,
+    "graph_shape": "layered",
+    "max_dependencies": 4,
+    "seed": 2026081000,
+    "project_name": "SwiftBuildBench"
+  },
+  "systems": ["bazel", "xcode"],
+  "scenarios": ["clean", "noop", "leaf_implementation", "shared_implementation", "shared_public_api"],
+  "trials": 5,
+  "randomization_seed": 2026081302,
+  "cooldown_seconds": 60,
+  "thermal_policy": "pause_until_nominal",
+  "thermal_sample_interval_seconds": 1.0,
+  "thermal_poll_seconds": 5.0,
+  "thermal_wait_timeout_seconds": 900.0,
+  "product_validation_timeout_seconds": 300.0,
+  "require_ac_power": true,
+  "bazel_build_flags": [],
+  "xcodebuild_flags": [],
+  "keep_build_directories": false
+}

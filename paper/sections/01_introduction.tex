@@ -12,10 +12,10 @@ generate the corresponding build descriptions. The harness records the
 manifest fingerprint, toolchain and machine state, wall-clock observations,
 resource samples, build-system work summaries, and validation evidence.
 
-We study four questions:
+We study four questions within one fixed layered graph family:
 \begin{enumerate}[leftmargin=*]
 \item \textbf{RQ1:} How do clean-build and incremental-build times change as
-module count and graph topology vary?
+module count increases from 50 to 500?
 \item \textbf{RQ2:} How much work do the systems avoid for no-op, private
 implementation, shared implementation, and public-interface changes?
 \item \textbf{RQ3:} How do CPU time, peak resident memory, and produced artifact
@@ -30,3 +30,5 @@ comparison whose claims are tied to the released evidence. The workload is
 intentionally synthetic and command-line oriented: it isolates build-graph and
 incrementality behavior rather than making claims about simulator builds,
 resource processing, signing, tests, Objective-C interoperability, or macros.
+Topology sensitivity beyond the layered family is outside the scope of this
+paper.

@@ -82,7 +82,7 @@ sbb generate \
 
 This command works on any platform with Python. Building and measuring the generated Xcode and Bazel graphs requires macOS.
 
-## Run the publication-sized experiment
+## Run the amended publication experiment
 
 Run the calibration config first on AC power. It uses 50 modules and three
 repetitions per cell to estimate runtime and variance before the larger series:
@@ -97,14 +97,20 @@ power and an externally connected battery. The earlier calibration directory
 is retained for harness/runtime diagnostics, but its Battery Power metadata
 means its timings are not final publication evidence.
 
-After reviewing that calibration and freezing any protocol amendment, run:
+After reviewing that calibration and committing the amendment in
+`RESEARCH_PROTOCOL.md`, run the final 150-cell matrix:
 
 ```bash
-sbb prepare --config configs/paper-1000.json
-sbb run --config configs/paper-1000.json --output results
+make prepare-publication-matrix
+make run-publication-matrix
 ```
 
-The default paper config runs ten repetitions of five scenarios for two build systems: 100 measured builds, plus priming builds for incremental scenarios. Expect it to take hours and consume substantial temporary disk space. Build directories are removed after raw metrics and products sizes are captured.
+The amended matrix uses 50, 250, and 500 modules in the layered topology, five
+repetitions, five scenarios, and two build systems: 150 measured cells. Expect
+it to take hours and consume substantial temporary disk space. Build directories
+are removed after raw metrics and product sizes are captured. The 1,000-module
+config remains an exploratory stress workload and is not part of the paper's
+claims.
 
 ## Scenarios
 
@@ -133,20 +139,37 @@ Every change is applied immediately before the measured build and restored after
 
 Read [RESEARCH_PROTOCOL.md](RESEARCH_PROTOCOL.md) before collecting data intended for publication. Metric semantics and known caveats are in [METRICS.md](METRICS.md), the study plan is in [PAPER_OUTLINE.md](PAPER_OUTLINE.md), and the draft LaTeX manuscript is in [paper/README.md](paper/README.md).
 
+After a complete matrix run, sanitize its result directories before publishing
+them:
+
+```bash
+make sanitize-results
+make package-arxiv
+```
+
+The first command removes machine-local paths and identities and writes
+checksums under `data/`; the second creates the minimal TeX source archive under
+`dist/`. Neither generated directory is committed until its contents have been
+reviewed.
+
 The repository keeps `RESEARCH_PROTOCOL.md` as the preregistration-style
 experimental record, `PAPER_OUTLINE.md` as the study and venue planning record,
 and `NOTICE` as the project attribution notice. These are separate from the
 arXiv submission source under `paper/` and from the Apache-2.0 terms in
 `LICENSE`.
 
+The end-to-end data, manuscript, DOI, and arXiv handoff is tracked in
+[RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md).
+
 ## Status
 
-Version 0.1.4 is a validated research artifact. Its Python generator, schedule,
-parsers, mutation logic, product checks, and statistics run in CI. Before
-drawing publication conclusions, execute the publication-sized experiment on
-the exact Mac/toolchain, keep the machine on AC power, manually inspect a clean
-build from each system, and confirm target/link equivalence from the recorded
-commands and products.
+Version 0.1.4 is a validated harness and manuscript artifact. Its Python
+generator, schedule, parsers, mutation logic, product checks, matrix tooling,
+and statistics run in CI. The amended 150-cell publication matrix is not yet
+publication evidence; execute it on the exact Mac/toolchain, keep the machine
+on AC power, manually inspect a clean build from each system, and confirm
+target/link equivalence from the recorded commands and products before making
+empirical claims.
 
 ## License and citation
 

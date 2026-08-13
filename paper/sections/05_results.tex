@@ -1,12 +1,20 @@
-This section is intentionally incomplete until the preregistered dataset is
-frozen and reviewed. It will contain (1) a matrix-level accounting of attempted,
-successful, failed, and invalid cells; (2) timing and resource distributions by
-scenario; (3) clean and incremental scaling curves by module count and graph
-topology; (4) paired effect sizes with uncertainty intervals; and (5) a table
-of validation and artifact-size outcomes.
+The amended matrix contains 150 measured cells: three module counts in the
+layered graph family, five scenarios, two build systems, and five repetitions.
+The aggregation script writes the matrix validity accounting, raw-point
+summary, paired effects, and the generated table below from the sanitized raw
+records. The calibration, quick smoke runs, and incomplete 1,000-module runs
+are excluded.
 
-The quick smoke run currently checked into the local working history is a
-development pilot, not publication evidence: it covers a small workload and
-was not collected under the final power/thermal protocol. No numerical claim is
-included here until the larger, controlled dataset and its raw records are
-released.
+\IfFileExists{generated/results.tex}{
+\input{generated/results.tex}
+}{
+The numerical results table is generated after the complete amended matrix has
+been collected, validated, and sanitized. No pilot timing is used as a
+publication claim.
+}
+
+The final text must report attempted, successful, failed, and invalid cells;
+timing and resource distributions by scenario; paired effect sizes with
+uncertainty intervals; and validation and artifact-size outcomes. Claims remain
+limited to the measured host, toolchain, module counts, scenarios, and layered
+topology.

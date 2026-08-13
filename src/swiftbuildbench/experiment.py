@@ -35,7 +35,13 @@ SYSTEMS = ("bazel", "xcode")
 def _run_text(command: list[str], *, cwd: Path | None = None) -> str | None:
     try:
         completed = subprocess.run(
-            command, cwd=cwd, check=False, capture_output=True, text=True
+            command,
+            cwd=cwd,
+            check=False,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
         )
     except OSError:
         return None

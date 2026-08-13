@@ -4,17 +4,18 @@ This document is the preregistration-style protocol for evaluating Bazel and XCB
 
 ## Research questions
 
-1. How do clean, no-op, implementation-change, and public-API-change build times vary between Bazel and XCBuild as Swift module count increases?
+1. How do clean, no-op, implementation-change, and public-API-change build times vary between Bazel and XCBuild as Swift module count increases in a fixed layered graph family?
 2. How much work does each build system avoid after each change type?
 3. How do CPU consumption, peak aggregate memory, and build-products size vary by build system and scenario?
-4. How sensitive are results to dependency-graph topology, source count per module, and machine thermal pressure?
+4. How sensitive are results to machine thermal pressure and repeated-run order under the fixed graph family?
 
 ## Initial hypotheses
 
 - Clean-build performance will depend substantially on scheduler overhead and target count, not only source lines.
 - Bazel will avoid a larger fraction of work for leaf implementation changes when the target graph is stable.
 - Public-interface changes in high reverse-dependency modules will reduce reuse for both systems.
-- Graph topology will interact with target count; a single 1,000-module topology is insufficient for general claims.
+- Graph topology may interact with target count; topology effects are explicitly
+  deferred by Amendment 1 and are not tested by the final matrix.
 
 These hypotheses are directional starting points, not conclusions.
 
@@ -26,8 +27,8 @@ One experimental unit is one measured invocation of one build system, scenario, 
 
 - Build system: Bazel or XCBuild
 - Scenario: clean, no-op, leaf implementation, shared implementation, shared public API
-- Module count: pilot at 20; intended series at 50, 100, 250, 500, and 1,000
-- Graph topology: chain, balanced, high fan-out, layered, random DAG
+- Module count: final series at 50, 250, and 500; the earlier 20-module pilot and 1,000-module exploratory run are not publication cells
+- Graph topology: layered only for the final study; other graph families remain supported by the generator but are out of scope for this paper
 - Sources and declarations per module
 - Optional local or remote cache configuration, analyzed as a separate experiment
 
@@ -64,7 +65,7 @@ Definitions are normative in `METRICS.md`.
 
 ## Trial count and summary statistics
 
-The publication config uses ten repetitions per build-system/scenario pair. A power analysis or pilot variance may justify a different count; record that decision before collecting final data.
+The amended publication matrix uses five repetitions per build-system/scenario/module-count cell. It contains 150 measured cells (3 module counts x 1 topology x 5 scenarios x 2 systems x 5 repetitions). The 50-module, three-repetition calibration remains a harness diagnostic and is not pooled with the final series.
 
 Report raw points, median, interquartile range, p90, p95, arithmetic mean, sample variance, standard deviation, and coefficient of variation. For between-system effects, report paired or blocked comparisons when the randomized schedule and machine conditions support them; include confidence intervals and an effect size. Do not rely only on a ratio of medians.
 
@@ -137,6 +138,23 @@ A trial may be excluded only for a preregistered cause such as build failure, ma
 2. Run quick pilots; repair correctness and instrumentation issues without treating pilot data as final.
 3. Freeze and preregister the final protocol, configurations, versions, and exclusion policy.
 4. Run the 50-module calibration, review runtime/variance, then run the
-   module-count and topology series, not only the 1,000-module point.
-5. Publish raw data, analysis code, artifact checksums, and a DOI-backed release.
-6. Draft the paper from the frozen data and disclose all deviations from this protocol.
+   amended 50/250/500 layered matrix. The paper must not make topology claims.
+5. Sanitize and checksum the raw data; retain the unsanitized source locally.
+6. Publish raw data, analysis code, artifact checksums, and a DOI-backed release.
+7. Draft the paper from the frozen data and disclose all deviations from this protocol.
+
+## Amendment 1: reduced publication matrix (2026-08-13)
+
+The original plan was not operationally proportionate: a full five-topology,
+five-size series would require 2,500 measured cells, while a single 1,000-module
+XCBuild priming/build observation took tens of minutes on the declared host.
+Before collecting final data, the study is therefore narrowed to the
+module-count question and the invalidation scenarios. The final matrix is
+defined by `configs/publication-matrix.json` and the three size-specific configs
+it names. It uses one deterministic layered graph family, module counts 50,
+250, and 500, five repetitions, both build systems, and all five scenarios.
+
+This amendment removes topology comparisons and any claim of universal scaling.
+The generator's other graph families remain available for a future study. The
+calibration and incomplete 1,000-module attempts are retained as development
+history but are excluded from publication summaries.
