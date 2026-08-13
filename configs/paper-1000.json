@@ -19,6 +19,7 @@
   "thermal_policy": "pause_until_nominal",
   "thermal_poll_seconds": 5.0,
   "thermal_wait_timeout_seconds": 900.0,
+  "product_validation_timeout_seconds": 300.0,
   "bazel_build_flags": [],
   "xcodebuild_flags": [],
   "keep_build_directories": false

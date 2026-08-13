@@ -102,6 +102,8 @@ compilation and runtime output rather than adding an unused declaration.
 - Both systems compile the same generated Swift files and module edges from the manifest.
 - Both use the same selected Xcode/Swift toolchain and active architecture.
 - The final executables run successfully and print the same value.
+- Product validation has a five-minute timeout for the publication workload;
+  a timeout is a failed observation and remains in the raw trial record.
 - Optimization, compilation mode, index-store, debug-information, and linking settings are inspected from representative verbose commands.
 - No unexpected system libraries, plugins, scripts, or code-signing tasks dominate one graph.
 - The clean build includes every generated module.

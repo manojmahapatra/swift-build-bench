@@ -255,6 +255,8 @@ def load_experiment_config(path: Path) -> dict[str, object]:
         raise ValueError(
             "thermal_policy must be 'record_only' or 'pause_until_nominal'"
         )
+    if float(config.get("product_validation_timeout_seconds", 30.0)) <= 0:
+        raise ValueError("product_validation_timeout_seconds must be positive")
     WorkloadSpec(**config["workload"]).validate()
     return config
 
@@ -471,7 +473,9 @@ def _snapshot_harness(
     return manifest
 
 
-def _validate_product(product: Path, trial_dir: Path) -> dict[str, object]:
+def _validate_product(
+    product: Path, trial_dir: Path, *, timeout_seconds: float = 30.0
+) -> dict[str, object]:
     stdout_path = trial_dir / "product.stdout.log"
     stderr_path = trial_dir / "product.stderr.log"
     if not product.is_file():
@@ -490,7 +494,7 @@ def _validate_product(product: Path, trial_dir: Path) -> dict[str, object]:
             check=False,
             capture_output=True,
             text=True,
-            timeout=30,
+            timeout=timeout_seconds,
         )
     except (OSError, subprocess.TimeoutExpired) as error:
         stdout_path.write_text("", encoding="utf-8")
@@ -772,7 +776,13 @@ def run_experiment(repository: Path, config_path: Path, output_parent: Path) -> 
         if measured.user_cpu_seconds is not None and measured.system_cpu_seconds is not None:
             cpu_total = measured.user_cpu_seconds + measured.system_cpu_seconds
         product_validation = (
-            _validate_product(final_product, trial_dir)
+            _validate_product(
+                final_product,
+                trial_dir,
+                timeout_seconds=float(
+                    config.get("product_validation_timeout_seconds", 30.0)
+                ),
+            )
             if measured.returncode == 0
             else {
                 "exists": final_product.is_file(),
